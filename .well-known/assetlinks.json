@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.iyeera.portal",
+    "sha256_cert_fingerprints": [
+      "B8:14:6A:53:44:A9:ED:07:7D:FC:33:D7:71:5E:AD:AA:6F:3A:05:AA:29:59:AF:C6:0B:DA:4F:A3:58:A1:FC:B4"
+    ]
+  }
+}]
