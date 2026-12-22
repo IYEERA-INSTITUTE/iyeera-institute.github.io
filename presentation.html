@@ -47,6 +47,13 @@ h2.title{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;margin:14px 0 16px;
 .rail button.on i{background:var(--orange);transform:scale(1.45)}
 .counter{position:fixed;left:20px;bottom:18px;z-index:50;font-family:Outfit,sans-serif;font-weight:700;font-size:.85rem;
   background:rgba(26,22,15,.85);color:#f6efe2;padding:8px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+.progress{position:fixed;left:0;top:0;height:4px;width:100%;z-index:60;transform-origin:0 50%;
+  transform:scaleX(0);background:linear-gradient(90deg,var(--amber),var(--orange));pointer-events:none}
+.slide::before{content:"";position:absolute;inset:-12% 0;pointer-events:none;z-index:1;
+  background:radial-gradient(55% 42% at 82% 18%,rgba(242,154,31,.14),transparent 70%),
+             radial-gradient(45% 38% at 12% 88%,rgba(242,154,31,.10),transparent 70%);
+  transform:translateY(calc(var(--sp,0)*70px));will-change:transform}
+body{overflow-x:clip}
 .hint{position:fixed;right:20px;bottom:18px;z-index:50;font-size:.8rem;font-weight:700;color:var(--muted);
   background:rgba(255,253,248,.88);border:1px solid var(--line);padding:8px 14px;border-radius:999px}
 @media(max-width:760px){.rail,.hint{display:none}}
@@ -55,8 +62,8 @@ h2.title{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;margin:14px 0 16px;
 .hero{background:radial-gradient(120% 90% at 50% 38%,#fffaf0 0%,#fbf0dc 55%,#f6e2bd 100%);color:var(--ink)}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,72px);align-items:center}
 /* the app's own four-point star, slowly turning like the login splash */
-.star-bg{position:absolute;pointer-events:none;color:rgba(242,154,31,.20);
-  animation:star-spin 26s linear infinite}
+.star-bg{position:absolute;pointer-events:none;color:rgba(242,154,31,.20);will-change:transform}
+.star-bg svg{animation:star-spin 26s linear infinite}
 .hero .star-bg{width:min(560px,80vw);height:min(560px,80vw);right:-140px;top:-160px}
 .closing .star-bg{width:min(480px,85vw);height:min(480px,85vw);left:50%;top:50%;
   translate:-50% -50%;color:rgba(242,154,31,.16)}
@@ -82,7 +89,19 @@ h2.title{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;margin:14px 0 16px;
 
 /* phone mockup */
 .phone{width:min(320px,82vw);margin:0 auto;background:#241d12;border-radius:44px;padding:12px;
-  box-shadow:0 40px 80px rgba(90,55,5,.35),inset 0 0 0 2px #4a3a20}
+  box-shadow:0 40px 80px rgba(90,55,5,.35),inset 0 0 0 2px #4a3a20;
+  --open:1;will-change:transform;transform-style:preserve-3d}
+.phone .screen{transform:scale(calc(.965 + .035*var(--open)));transform-origin:50% 38%;
+  opacity:calc(.55 + .45*var(--open))}
+.phone .appbar{transform:translateY(calc((1 - var(--open))*-22px));opacity:calc(.35 + .65*var(--open))}
+.phone .tabbar{transform:translateY(calc((1 - var(--open))*22px));opacity:calc(.35 + .65*var(--open))}
+.phone .tile,.phone .rowcard{--i:0;
+  transform:translateY(calc((1 - var(--open))*(16px + var(--i)*13px))) scale(calc(.955 + .045*var(--open)));
+  opacity:calc(.22 + .78*var(--open))}
+.phone .tile:nth-child(2),.phone .rowcard:nth-child(2){--i:1}
+.phone .tile:nth-child(3),.phone .rowcard:nth-child(3){--i:2}
+.phone .tile:nth-child(4),.phone .rowcard:nth-child(4){--i:3}
+.phone .tile:nth-child(5){--i:4}
 .screen{background:var(--paper);border-radius:34px;overflow:hidden;min-height:560px;display:flex;flex-direction:column;color:var(--ink)}
 .appbar{background:var(--card);border-bottom:1px solid var(--line);color:var(--ink);padding:18px 20px 16px;position:relative;overflow:hidden}
 .appbar .logo{height:30px;width:auto;display:block}
@@ -197,13 +216,13 @@ svg{display:block}
 @media(prefers-reduced-motion:reduce){.dev-credit a{animation:none}}
 
 /* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
-.rv.in{opacity:1;transform:none}
+.rv{}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .rv{opacity:1;transform:none;transition:none}
+  .progress{display:none}
+  .phone .screen,.phone .appbar,.phone .tabbar,.phone .tile,.phone .rowcard{transform:none;opacity:1}
   .btn:hover{transform:none}
-  .star-bg,.appbar .star-mini{animation:none}
+  .star-bg svg,.appbar .star-mini{animation:none}
 }
 @media(max-width:900px){
   .hero-grid,.role-grid{grid-template-columns:1fr}
@@ -218,6 +237,7 @@ svg{display:block}
 </head>
 <body>
 
+<div class="progress" aria-hidden="true"></div>
 <nav class="rail" aria-label="Presentation sections"></nav>
 <div class="counter" aria-hidden="true">1 / 8</div>
 <div class="hint" aria-hidden="true">Use ↑ ↓ arrow keys to present</div>
@@ -531,7 +551,10 @@ function showRole(key){
   });
 }
 document.querySelectorAll('.role-tabs button').forEach(function(b){
-  b.addEventListener('click', function(){ showRole(b.dataset.role); });
+  b.addEventListener('click', function(){
+    showRole(b.dataset.role);
+    if (window.__flowMeasure) window.__flowMeasure();
+  });
 });
 showRole('student');
 
@@ -575,13 +598,112 @@ document.addEventListener('keydown', function(e){
   else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
 });
 
-/* reveal on scroll */
-var rio = new IntersectionObserver(function(entries){
-  entries.forEach(function(e){
-    if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); }
-  });
-}, {threshold: 0.15});
-document.querySelectorAll('.rv').forEach(function(el){ rio.observe(el); });
+/* ---------- scroll-scrubbed flow ----------
+   Everything is driven by damped scroll position: headings, cards and
+   tabs travel and settle as you scroll, and reverse when you scroll
+   back up. The phone page opens as its section arrives and closes as
+   it leaves. No timers, no one-shot reveals. */
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var progressBar = document.querySelector('.progress');
+  var itemSel = '.brand,.hero h1,.lede,.cta,.hero-roles span,.num,h2.title,' +
+    '.role-tabs,.role-copy,.feat,.step,.note,' +
+    '.stat,.dl,.linkline,.about-line,.foot,.dev-credit';
+  var items = [], phones = [], slideData = [];
+
+  function docTop(el){
+    var y = 0;
+    while (el) { y += el.offsetTop || 0; el = el.offsetParent; }
+    return y;
+  }
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+  function measure(){
+    items = [];
+    slides.forEach(function(slide){
+      var els = slide.querySelectorAll(itemSel);
+      Array.prototype.forEach.call(els, function(el, i){
+        items.push({
+          el: el, top: docTop(el), h: el.offsetHeight || 40, i: i,
+          card: el.classList.contains('feat') || el.classList.contains('step') ||
+                el.classList.contains('dl') || el.classList.contains('stat') ||
+                el.classList.contains('note'),
+          dir: (i % 2 === 0) ? 1 : -1
+        });
+      });
+    });
+    phones = Array.prototype.map.call(document.querySelectorAll('.phone'), function(el){
+      return { el: el, top: docTop(el), h: el.offsetHeight || 560 };
+    });
+    slideData = slides.map(function(el){
+      return { el: el, top: docTop(el), h: el.offsetHeight || window.innerHeight,
+               inner: el.querySelector('.slide-inner'),
+               star: el.querySelector('.star-bg') };
+    });
+  }
+  window.__flowMeasure = measure;
+
+  var target = window.scrollY || 0, current = target, raf = null;
+
+  function render(){
+    var vh = window.innerHeight;
+    var max = Math.max(1, document.documentElement.scrollHeight - vh);
+    progressBar.style.transform = 'scaleX(' + clamp(current / max, 0, 1) + ')';
+
+    slideData.forEach(function(sd){
+      var centre = sd.top + sd.h / 2 - current;
+      var d = clamp((centre - vh / 2) / vh, -1.2, 1.2);
+      sd.el.style.setProperty('--sp', d.toFixed(3));
+      if (sd.inner) sd.inner.style.transform =
+        'translateY(' + (d * 26).toFixed(1) + 'px)';
+      if (sd.star) sd.star.style.transform =
+        'translateY(' + (d * 90).toFixed(1) + 'px) rotate(' + (d * 38).toFixed(1) + 'deg)';
+    });
+
+    items.forEach(function(it){
+      var centre = it.top + it.h / 2 - current;
+      if (centre < -vh * 0.7 || centre > vh * 1.7) return;
+      var d = clamp((centre - vh / 2) / (vh * 0.78), -1, 1);
+      var ad = Math.abs(d);
+      var y = d * 46;
+      var x = it.card ? d * it.dir * 20 : 0;
+      var scale = it.card ? 1 - ad * 0.025 : 1;
+      it.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) +
+        'px,0) scale(' + scale.toFixed(3) + ')';
+      it.el.style.opacity = (1 - clamp((ad - 0.55) / 0.75, 0, 1) * 0.55).toFixed(3);
+    });
+
+    phones.forEach(function(ph){
+      var centre = ph.top + ph.h / 2 - current;
+      var d = clamp((centre - vh / 2) / (vh * 0.85), -1, 1);
+      var open = clamp(1 - Math.abs(d) * 0.92, 0, 1);
+      open = open * open * (3 - 2 * open); /* smoothstep */
+      ph.el.style.setProperty('--open', open.toFixed(3));
+      ph.el.style.transform =
+        'perspective(1100px) rotateY(' + (d * -17).toFixed(2) + 'deg)' +
+        ' rotateZ(' + (d * 2.6).toFixed(2) + 'deg)' +
+        ' translateY(' + (d * 74).toFixed(1) + 'px)' +
+        ' scale(' + (0.93 + open * 0.07).toFixed(3) + ')';
+    });
+  }
+
+  function loop(){
+    target = window.scrollY || 0;
+    current += (target - current) * 0.1;   /* damped follow = smooth flow */
+    if (Math.abs(target - current) < 0.05) { current = target; render(); raf = null; return; }
+    render();
+    raf = requestAnimationFrame(loop);
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(loop); }
+
+  measure();
+  render();
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', function(){ measure(); kick(); });
+  window.addEventListener('load', function(){ measure(); current = target = window.scrollY || 0; render(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measure(); render(); });
+})();
 </script>
 </body>
 </html>
