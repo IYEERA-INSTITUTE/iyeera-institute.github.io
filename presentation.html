@@ -176,6 +176,25 @@ svg{display:block}
   font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.5;color:var(--ink2)}
 .about-line b{color:var(--orange-d)}
 .foot{margin-top:56px;color:var(--muted);font-size:.9rem;font-weight:600}
+.dev-credit{margin-top:26px;color:var(--muted);font-size:.88rem;font-weight:600}
+.dev-credit a{display:inline-block;vertical-align:middle;margin-left:6px;
+  font-family:Outfit,Figtree,sans-serif;font-size:clamp(1.3rem,3.2vw,1.6rem);
+  font-weight:800;letter-spacing:.01em;line-height:1.2;text-decoration:none;
+  color:#5b4bd6;padding:10px 8px;margin-top:-10px;margin-bottom:-10px;
+  border-bottom:2px solid rgba(99,102,241,.35);border-radius:6px;
+  transition:border-color .25s ease}
+.dev-credit a:hover{border-bottom-color:rgba(99,102,241,.75)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .dev-credit a{
+    background-image:linear-gradient(100deg,#7c3aed 0%,#4f46e5 32%,#7dd3fc 50%,#2563eb 68%,#7c3aed 100%);
+    background-size:220% 100%;background-position:0% 50%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    filter:drop-shadow(0 2px 10px rgba(99,102,241,.18));
+    animation:credit-shine 7s ease-in-out infinite alternate}
+}
+@keyframes credit-shine{from{background-position:0% 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.dev-credit a{animation:none}}
 
 /* reveal */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
@@ -389,19 +408,19 @@ svg{display:block}
         <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
         <h3>Android</h3>
         <ol><li>Open the download link</li><li>Tap the Android download</li><li>Install the IYEERA app</li></ol>
-        <a class="btn btn-primary" href="https://iyeera-institute.github.io/download.html" target="_blank" rel="noopener">Download for Android</a>
+        <a class="btn btn-primary" href="https://iyeera-institute.github.io/download.html#android" target="_blank" rel="noopener">Download for Android</a>
       </div>
       <div class="dl rv">
         <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
         <h3>iPhone</h3>
         <ol><li>Open the link in Safari</li><li>Tap Share</li><li>Choose “Add to Home Screen”</li></ol>
-        <a class="btn btn-primary" href="https://iyeera-institute.github.io/download.html" target="_blank" rel="noopener">Add on iPhone</a>
+        <a class="btn btn-primary" href="https://iyeera-institute.github.io/download.html#iphone" target="_blank" rel="noopener">Add on iPhone</a>
       </div>
       <div class="dl rv">
         <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19.5h19"/></svg></div>
         <h3>Laptop</h3>
         <ol><li>Open the link in Chrome or Edge</li><li>Install IYEERA as an app</li><li>Or use it right in the browser</li></ol>
-        <a class="btn btn-primary" href="https://iyeera-institute.github.io/download.html" target="_blank" rel="noopener">Get it on laptop</a>
+        <a class="btn btn-primary" href="https://iyeera-institute.github.io/download.html#laptop" target="_blank" rel="noopener">Get it on laptop</a>
       </div>
     </div>
     <p class="linkline rv">Download link to share:<br>
@@ -424,6 +443,7 @@ svg{display:block}
     </div>
     <p class="about-line rv">Building strong-minded students with happy parents — <b>stress-free CBSE board exams.</b><br>Join IYEERA today and turn your aspirations into achievements.</p>
     <p class="foot rv">App: https://iyeera-institute.github.io/iyeera/<br>Download: https://iyeera-institute.github.io/download.html</p>
+    <p class="dev-credit rv">Developed by <a href="https://lohith-solutions.github.io" target="_blank" rel="noopener">Lohith Solutions</a></p>
   </div>
 </section>
 
